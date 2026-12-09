@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NOCTURNE | Service Area Management System</title>
+    <style>
+        :root {
+            --bg: #0B132B;
+            --panel: #1C2541;
+            --card: #253256;
+            --gold: #D4AF37;
+            --green: #2ECC71;
+            --red: #E74C3C;
+            --text: #F8F9FA;
+            --muted: #A0AEC0;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            padding: 1.5rem;
+        }
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--panel);
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            border-bottom: 2px solid var(--gold);
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .topbar h1 {
+            color: var(--gold);
+            font-size: 1.4rem;
+            letter-spacing: 1px;
+        }
+        .kpi-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .kpi-box {
+            background: var(--panel);
+            padding: 1.2rem;
+            border-radius: 8px;
+            border-left: 4px solid var(--gold);
+        }
+        .kpi-val {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--gold);
+        }
+        .kpi-lbl {
+            font-size: 0.85rem;
+            color: var(--muted);
+        }
+        .main-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1.5rem;
+        }
+        @media (max-width: 960px) {
+            .main-grid { grid-template-columns: 1fr; }
+        }
+        .section-box {
+            background: var(--panel);
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+        }
+        .section-title {
+            color: var(--gold);
+            font-size: 1.15rem;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.3);
+            padding-bottom: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .tables-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+            gap: 1rem;
+        }
+        .table-card {
+            background: var(--card);
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: transform 0.2s;
+        }
+        .table-card:hover {
+            transform: translateY(-3px);
+        }
+        .table-card.free {
+            border-color: var(--green);
+        }
+        .table-card.occupied {
+            border-color: var(--red);
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 0.2rem 0.6rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            margin: 0.4rem 0;
+        }
+        .free .status-badge { background: rgba(46, 204, 113, 0.2); color: var(--green); }
+        .occupied .status-badge { background: rgba(231, 76, 60, 0.2); color: var(--red); }
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--muted);
+            margin-bottom: 0.3rem;
+        }
+        select, input, button {
+            width: 100%;
+            padding: 0.65rem;
+            border-radius: 5px;
+            border: 1px solid rgba(255,255,255,0.15);
+            background: var(--card);
+            color: var(--text);
+            font-size: 0.95rem;
+        }
+        button {
+            background: var(--gold);
+            color: var(--bg);
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            margin-top: 0.5rem;
+        }
+        button:hover { opacity: 0.9; }
+        .btn-export { background: var(--green); color: var(--bg); width: auto; padding: 0.5rem 1rem; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+        th, td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+        th { color: var(--gold); }
+        .staff-pill {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.6rem;
+            background: var(--card);
+            border-radius: 6px;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="topbar">
+    <div>
+        <h1>NOCTURNE CHRONO-BISTRO — SERVICE AREA MANAGER</h1>
+        <span style="font-size: 0.85rem; color: var(--muted);">Live Floor Control, Order Dispatch & Google Sheets Cloud Sync</span>
+    </div>
+    <div style="display: flex; gap: 0.8rem;">
+        <button class="btn-export" onclick="exportCSV()">Download CSV Backup</button>
+        <a href="index.html" style="color: var(--gold); text-decoration: none; align-self: center; font-weight: 600;">&larr; Restaurant Website</a>
+    </div>
+</div>
+
+<!-- KPI Statistics Row -->
+<div class="kpi-row">
+    <div class="kpi-box">
+        <div class="kpi-val" id="kpi-occupied">0 / 18</div>
+        <div class="kpi-lbl">Occupied Tables (Live)</div>
+    </div>
+    <div class="kpi-box">
+        <div class="kpi-val" id="kpi-free">18 / 18</div>
+        <div class="kpi-lbl">Available Tables</div>
+    </div>
+    <div class="kpi-box">
+        <div class="kpi-val" id="kpi-turnover">0.00x</div>
+        <div class="kpi-lbl">Session Table Turnover Rate</div>
+    </div>
+    <div class="kpi-box">
+        <div class="kpi-val" id="kpi-revenue">$0</div>
+        <div class="kpi-lbl">Total Shift Revenue & Completed Cycles</div>
+    </div>
+</div>
+
+<div class="main-grid">
+    <!-- Left Column: Floor Plan & Active Orders -->
+    <div>
+        <div class="section-box">
+            <div class="section-title">
+                <span>Live Floor Plan (18 Smart Tables — Click a Table to Select)</span>
+                <span style="font-size: 0.8rem; color: var(--muted);">Green = Free | Red = Occupied</span>
+            </div>
+            <div class="tables-grid" id="tables-container"></div>
+        </div>
+
+        <div class="section-box">
+            <div class="section-title">
+                <span>Active & Completed Service Logs (Synced to Google Sheets)</span>
+            </div>
+            <div style="overflow-x: auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Table</th>
+                            <th>Server</th>
+                            <th>Order Items</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="orders-tbody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column: Order Entry, Staff Roster & Google Sheets Setup -->
+    <div>
+        <div class="section-box">
+            <div class="section-title"><span>Take New Order / Seat Guests</span></div>
+            <div class="form-group">
+                <label>Select Table (1–18)</label>
+                <select id="table-select"></select>
+            </div>
+            <div class="form-group">
+                <label>Assigned Service Staff</label>
+                <select id="staff-select">
+                    <option value="Selin Y. (Floor Lead)">Selin Y. (Floor Lead - Zone A)</option>
+                    <option value="Kerem A. (Server)">Kerem A. (Server - Zone A)</option>
+                    <option value="Deniz K. (Server)">Deniz K. (Server - Zone B)</option>
+                    <option value="Mert T. (Server)">Mert T. (Server - Zone B)</option>
+                    <option value="Zeynep B. (Sommelier/Bar)">Zeynep B. (Bar & Elixirs)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Select Menu Item</label>
+                <select id="menu-select">
+                    <option value="Golden Poached Eggs & Brioche|14">Golden Poached Eggs & Brioche ($14)</option>
+                    <option value="Antalya Citrus & Ricotta Oats|11">Antalya Citrus & Ricotta Oats ($11)</option>
+                    <option value="Chrono-Seared Sea Bass|22">Chrono-Seared Sea Bass ($22)</option>
+                    <option value="Slow-Braised Beef Cheek|25">Slow-Braised Beef Cheek ($25)</option>
+                    <option value="Truffle Wild Mushroom Risotto|20">Truffle Wild Mushroom Risotto ($20)</option>
+                    <option value="Charred Octopus & Black Lentil|26">Charred Octopus & Black Lentil ($26)</option>
+                    <option value="Solaris Cold Brew Tonic|7">Solaris Cold Brew Tonic ($7)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Quantity</label>
+                <input type="number" id="item-qty" value="2" min="1" max="10">
+            </div>
+            <button onclick="placeOrder()">Seat Table & Dispatch Order</button>
+        </div>
+
+        <div class="section-box">
+            <div class="section-title"><span>Active Service Area Staff (6 Floor Staff)</span></div>
+            <div class="staff-pill"><span><strong>Selin Y.</strong> (Maître D')</span><span style="color: var(--green);">Active • Tables 1–6</span></div>
+            <div class="staff-pill"><span><strong>Kerem A.</strong> (Server)</span><span style="color: var(--green);">Active • Tables 1–6</span></div>
+            <div class="staff-pill"><span><strong>Deniz K.</strong> (Server)</span><span style="color: var(--green);">Active • Tables 7–12</span></div>
+            <div class="staff-pill"><span><strong>Mert T.</strong> (Server)</span><span style="color: var(--green);">Active • Tables 13–18</span></div>
+            <div class="staff-pill"><span><strong>Zeynep B.</strong> (Barista/Elixirs)</span><span style="color: var(--green);">Active • Bar Station</span></div>
+            <div class="staff-pill"><span><strong>Chef Mustafa S. Ekin</strong></span><span style="color: var(--gold);">Pass / Expo</span></div>
+        </div>
+
+        <div class="section-box">
+            <div class="section-title"><span>Advanced Task: Google Sheets Sync</span></div>
+            <p style="font-size: 0.82rem; color: var(--muted); margin-bottom: 0.6rem;">Connected Google Drive Sheet Web App Endpoint:</p>
+            <input type="text" id="sheets-url" value="https://script.google.com/macros/s/AKfycbw021Tj8PuKboy0GSx1bcdUcuE3oEg7wWkQ_-CVndl4mb9yVFL1_qHRFQdnWPN47_VL/exec" readonly>
+            <p id="sync-status" style="font-size: 0.8rem; color: var(--green); margin-top: 0.5rem;">Status: Connected & Ready (Auto-syncing orders to Google Sheets)</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    const GOOGLE_SHEETS_WEBHOOK = "https://script.google.com/macros/s/AKfycbw021Tj8PuKboy0GSx1bcdUcuE3oEg7wWkQ_-CVndl4mb9yVFL1_qHRFQdnWPN47_VL/exec";
+    const TOTAL_TABLES = 18;
+
+    let tables = JSON.parse(localStorage.getItem('nocturne_tables')) || Array.from({ length: TOTAL_TABLES }, (_, i) => ({
+        id: i + 1,
+        seats: i < 8 ? 2 : (i < 14 ? 4 : 6),
+        status: (i === 1 || i === 4 || i === 9) ? 'occupied' : 'free',
+        server: (i === 1 || i === 4) ? 'Selin Y.' : (i === 9 ? 'Deniz K.' : '-'),
+        seatedAt: (i === 1 || i === 4 || i === 9) ? '12:15' : '-'
+    }));
+
+    let orders = JSON.parse(localStorage.getItem('nocturne_orders')) || [
+        { id: 101, time: '12:15', table: 2, server: 'Selin Y.', item: '2x Chrono-Seared Sea Bass', total: 44, status: 'Active' },
+        { id: 102, time: '12:18', table: 5, server: 'Selin Y.', item: '2x Slow-Braised Beef Cheek', total: 50, status: 'Active' },
+        { id: 103, time: '12:22', table: 10, server: 'Deniz K.', item: '3x Truffle Wild Mushroom Risotto', total: 60, status: 'Active' }
+    ];
+
+    let completedTurnovers = parseInt(localStorage.getItem('nocturne_turnovers')) || 12;
+
+    function saveState() {
+        localStorage.setItem('nocturne_tables', JSON.stringify(tables));
+        localStorage.setItem('nocturne_orders', JSON.stringify(orders));
+        localStorage.setItem('nocturne_turnovers', completedTurnovers.toString());
+    }
+
+    function renderAll() {
+        const container = document.getElementById('tables-container');
+        const select = document.getElementById('table-select');
+        container.innerHTML = '';
+        select.innerHTML = '';
+
+        let occupiedCount = 0;
+
+        tables.forEach(t => {
+            if (t.status === 'occupied') occupiedCount++;
+
+            const card = document.createElement('div');
+            card.className = `table-card ${t.status}`;
+            card.onclick = () => { document.getElementById('table-select').value = t.id; };
+            card.innerHTML = `
+                <div style="font-weight:700; font-size:1.1rem;">Table ${t.id}</div>
+                <div style="font-size:0.78rem; color:var(--muted);">${t.seats} Seats</div>
+                <div class="status-badge">${t.status.toUpperCase()}</div>
+                <div style="font-size:0.75rem; color:var(--text);">${t.status === 'occupied' ? 'Since ' + t.seatedAt : 'Ready'}</div>
+            `;
+            container.appendChild(card);
+
+            const opt = document.createElement('option');
+            opt.value = t.id;
+            opt.textContent = `Table ${t.id} (${t.seats} Seats) - ${t.status.toUpperCase()}`;
+            select.appendChild(opt);
+        });
+
+        document.getElementById('kpi-occupied').textContent = `${occupiedCount} / ${TOTAL_TABLES}`;
+        document.getElementById('kpi-free').textContent = `${TOTAL_TABLES - occupiedCount} / ${TOTAL_TABLES}`;
+        const turnoverRate = ((completedTurnovers + occupiedCount) / TOTAL_TABLES).toFixed(2);
+        document.getElementById('kpi-turnover').textContent = `${turnoverRate}x (${completedTurnovers} Cycles)`;
+
+        const totalRev = orders.reduce((sum, o) => sum + o.total, 0);
+        document.getElementById('kpi-revenue').textContent = `$${totalRev}`;
+
+        const tbody = document.getElementById('orders-tbody');
+        tbody.innerHTML = '';
+        orders.slice().reverse().forEach(o => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${o.time}</td>
+                <td><strong>Table ${o.table}</strong></td>
+                <td>${o.server}</td>
+                <td>${o.item}</td>
+                <td>$${o.total}</td>
+                <td style="color: ${o.status === 'Active' ? 'var(--gold)' : 'var(--green)'}; font-weight:600;">${o.status}</td>
+                <td>${o.status === 'Active' ? `<button style="padding:0.3rem 0.6rem; font-size:0.8rem; margin:0;" onclick="closeTable(${o.id}, ${o.table})">Checkout & Free</button>` : 'Completed'}</td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function placeOrder() {
+        const tableId = parseInt(document.getElementById('table-select').value);
+        const server = document.getElementById('staff-select').value;
+        const [itemName, priceStr] = document.getElementById('menu-select').value.split('|');
+        const qty = parseInt(document.getElementById('item-qty').value) || 1;
+        const total = parseFloat(priceStr) * qty;
+        const now = new Date();
+        const timeStr = now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0');
+
+        const tableObj = tables.find(t => t.id === tableId);
+        tableObj.status = 'occupied';
+        tableObj.server = server;
+        tableObj.seatedAt = timeStr;
+
+        const newOrder = {
+            id: Date.now(),
+            time: timeStr,
+            table: tableId,
+            server: server,
+            item: `${qty}x ${itemName}`,
+            total: total,
+            status: 'Active'
+        };
+        orders.push(newOrder);
+        saveState();
+        renderAll();
+        syncToGoogleSheets(newOrder);
+    }
+
+    function closeTable(orderId, tableId) {
+        const orderObj = orders.find(o => o.id === orderId);
+        if (orderObj) orderObj.status = 'Completed';
+
+        const tableObj = tables.find(t => t.id === tableId);
+        if (tableObj) {
+            tableObj.status = 'free';
+            tableObj.server = '-';
+            tableObj.seatedAt = '-';
+        }
+        completedTurnovers++;
+        saveState();
+        renderAll();
+        if (orderObj) syncToGoogleSheets(orderObj);
+    }
+
+    function syncToGoogleSheets(orderData) {
+        const url = document.getElementById('sheets-url').value.trim() || GOOGLE_SHEETS_WEBHOOK;
+        document.getElementById('sync-status').textContent = 'Syncing to Google Drive Sheet...';
+        fetch(url, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(orderData)
+        }).then(() => {
+            document.getElementById('sync-status').textContent = 'Synced to Google Sheets at ' + orderData.time;
+        }).catch(() => {
+            document.getElementById('sync-status').textContent = 'Saved locally (offline fallback).';
+        });
+    }
+
+    function exportCSV() {
+        let csv = "OrderID,Time,Table,Server,Items,TotalUSD,Status\n";
+        orders.forEach(o => {
+            csv += `${o.id},${o.time},Table ${o.table},"${o.server}","${o.item}",${o.total},${o.status}\n`;
+        });
+        const blob = new Blob([csv], { type: 'text/csv' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'nocturne_service_data.csv';
+        a.click();
+    }
+
+    renderAll();
+</script>
+
+</body>
+</html>
